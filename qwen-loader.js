@@ -36,6 +36,19 @@
     };
   }
 
+  // One number per line, parsed straight from the bytes: the file is too big to split into strings.
+  function floats(buffer, count) {
+    const bytes = new Uint8Array(buffer), text = new TextDecoder(), out = new Float32Array(count);
+    let n = 0, start = 0;
+    for (let i = 0; i <= bytes.length; i++) {
+      if (i < bytes.length && bytes[i] !== 10) continue;
+      if (i > start) out[n++] = Number(text.decode(bytes.subarray(start, i)));
+      start = i + 1;
+    }
+    if (n !== count) throw new Error('prefix_kv.txt: expected ' + count + ' numbers, got ' + n);
+    return out;
+  }
+
   async function ok(p) {
     const r = await p;
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -195,6 +208,15 @@
       const norms = await numbers('norms.txt', LAYERS * 2304);
       const finalNorm = await numbers('final_norm.txt', D);
 
+      status('prompt and stop lists...', 99);
+      const idLists = {};
+      for (const n of ['eos_ids', 'force_ids', 'turn_ids', 'suffix_ids', 'suffix_think_ids',
+        'suffix_nothink_ids', 'prefix_ids']) idLists[n] = await numbers(n + '.txt');
+      // 28 layers x (K + V) x 1024 numbers per prompt token
+      const prefixKv = floats(await get('prefix_kv.txt').arrayBuffer(), idLists.prefix_ids.length * LAYERS * 2 * D);
+
+      for (const [name, value] of Object.entries(idLists)) setList(name, value);
+      setList('prefix_kv', prefixKv);
       PARTS.forEach(([name], p) => chunks[p].forEach((a, c) => setList(c ? name + '_' + (c + 1) : name, a)));
       setList('embed', embed);
       setList('embed_2', embed2);

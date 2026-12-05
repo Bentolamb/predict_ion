@@ -488,12 +488,10 @@
       });
       })();
     </script>
-  <script src="qwen-loader.js"></script>
   <script>
     const run = async () => {
       const projectData = await getProjectData();
       await scaffolding.loadProject(projectData);
-      startQwenLoader(scaffolding.vm);
       setProgress(1);
       kitLoader.stop();
       loadingScreen.hidden = true;

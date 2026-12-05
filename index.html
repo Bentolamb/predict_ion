@@ -249,37 +249,45 @@
 
       // Exact port of your Scratch "bounce" script (25 steps at ~30fps)
       const triggerBounce = (xvel, yvel) => {
-        let i = 1;
+        let stepAcc = 0;
         let px = 0;
         let py = 0;
-        const step = () => {
-          if (!active || i > 25) {
+        let last = performance.now();
+
+        const frame = (now) => {
+          if (!active || stepAcc >= 25) {
             setOffset(0, 0);
             nudged = false;
             return;
           }
-          px += xvel;
-          py += yvel;
+          const dt = Math.min((now - last) / 33.33, 2);
+          last = now;
+          const prevStep = Math.floor(stepAcc);
+          stepAcc += dt;
+          const curStep = Math.floor(stepAcc);
+
+          px += xvel * dt;
+          py += yvel * dt;
           setOffset(px.toFixed(2), py.toFixed(2));
 
-          xvel += (-px - xvel) / 3;
-          yvel += (-py - yvel) / 3;
+          xvel += ((-px - xvel) / 3) * dt;
+          yvel += ((-py - yvel) / 3) * dt;
 
           const isVertNudge = cos === 'nudgeu' || cos === 'nudged';
-          if (i === 15) {
+          if (prevStep < 15 && curStep >= 15) {
             setCostume(isVertNudge ? 'n' : 'b');
-          } else if (i === 20) {
+          } else if (prevStep < 20 && curStep >= 20) {
             setCostume(isVertNudge ? 'b' : 'n');
-          } else if (i === 25 && isVertNudge) {
+          } else if (curStep >= 25 && isVertNudge) {
             setCostume('n');
           }
 
-          xvel *= 0.7;
-          yvel *= 0.7;
-          i++;
-          setTimeout(step, 33);
+          const damp = Math.pow(0.7, dt);
+          xvel *= damp;
+          yvel *= damp;
+          requestAnimationFrame(frame);
         };
-        step();
+        requestAnimationFrame(frame);
       };
 
       box.addEventListener('pointerdown', (e) => {

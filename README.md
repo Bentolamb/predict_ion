@@ -9,6 +9,7 @@
 
 ```
 
+
 <div align="center">
 
 **A AI inference engine for Scratch and TurboWarp.**
@@ -22,6 +23,8 @@
 [**Try Predict_ion**](https://bentolamb.github.io/predict_ion/) · [**Discord Community**](https://discord.com/invite/t8bn7e8ekD)
 
 </div>
+
+<img width="600" height="450" alt="5pou2mf9zioh1" src="https://github.com/user-attachments/assets/3a4fe518-953c-48d9-9f1d-e4dbb1a68bd9" />
 
 ---
 

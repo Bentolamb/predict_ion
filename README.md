@@ -22,7 +22,7 @@
 
 [**Try Predict_ion**](https://bentolamb.github.io/predict_ion/) · [**Discord Community**](https://discord.com/invite/t8bn7e8ekD)
 
-<img width="600" height="450" alt="5pou2mf9zioh1" src="https://github.com/user-attachments/assets/3a4fe518-953c-48d9-9f1d-e4dbb1a68bd9" />
+<img width="800" height="449" alt="gif" src="https://github.com/user-attachments/assets/22bf698c-805b-4cc9-8cb2-796bff8b71fe" />
 
 </div>
 

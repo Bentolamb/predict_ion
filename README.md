@@ -12,7 +12,7 @@
 
 <div align="center">
 
-**A AI inference engine for Scratch and TurboWarp.**
+**An AI inference engine for Scratch and TurboWarp.**
 
 [![Version](https://img.shields.io/badge/version-1.7.5-blue?style=for-the-badge)](https://github.com/Bentolamb/Predict_ion)
 

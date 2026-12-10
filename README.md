@@ -90,19 +90,15 @@ Kit is designed to be helpful, conversational and capable of handling a variety 
 
 # Releases
 
-Predict_ion follows a versioned release system.
+Predict_ion follows a versioned release system:
 
-| Version | Status |
+v#.@.%
 
-|---|---|
-
-| 1.7.5 | Latest release |
-
-| 1.8.0 Upcoming |
+*#*: Major version
+*@*: Small additions or a bunch of bug fixes
+*%*: Bug fixes or other very small fixes
 
 New releases bring improvements, fixes and new features.
-
-Check the [Releases](https://github.com/Bentolamb/Predict_ion/releases) page for updates.
 
 # Roadmap
 

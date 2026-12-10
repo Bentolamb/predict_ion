@@ -141,5 +141,3 @@ If you find a bug or have an idea for a feature, feel free to open an issue on G
 - **Environment:** TurboWarp
 
 - **Community:** Predict_ion Discord members
-
-```

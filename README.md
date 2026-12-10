@@ -73,6 +73,9 @@ You can also download the repositorys source code:
 
 4. Open the `HTML` file inside the project folder.
 
+*But*, there's a catch with running from the source: You need to be connected to the internet when the project starts, so that the weights can be downloaded!
+Sorry for the ones who wanted to run it locally. 2.0.0 will fix that!
+
 **Note:** Predict_ion does not currently have a downloadable installer or application. Downloading the source code and running its HTML file is the alternative to using GitHub Pages.
 
 # Meet Kit

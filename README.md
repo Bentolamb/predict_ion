@@ -42,7 +42,7 @@ You can chat with Kit, experiment with generation parameters, work with code-rel
 
 - **Lightweight model:** Powered by Qwen3-0.6B.
 
-- ** generation:** Adjust parameters to change how Kit responds.
+- **Generation:** Adjust parameters to change how Kit responds.
 
 - **Markdown support:** Responses can contain formatted Markdown.
 

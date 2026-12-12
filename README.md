@@ -14,7 +14,7 @@
 
 **An AI inference engine for Scratch and TurboWarp.**
 
-[![Version](https://img.shields.io/badge/version-1.7.5-blue?style=for-the-badge)](https://github.com/Bentolamb/Predict_ion)
+[![Version](https://img.shields.io/badge/version-1.8.0-blue?style=for-the-badge)](https://github.com/Bentolamb/Predict_ion)
 
 [![Platform](https://img.shields.io/badge/platform-TurboWarp-orange?style=for-the-badge)](https://turbowarp.org/)
 
@@ -107,8 +107,6 @@ Predict_ion is actively. Theres plenty more planned.
 
 Some of the planned improvements include:
 
-- Improved memory and conversation handling.
-
 - More capable code-related features.
 
 - A code mode.
@@ -116,8 +114,6 @@ Some of the planned improvements include:
 - Improved interface and user experience.
 
 - Further inference optimizations.
-
-- More customization options.
 
 The project will continue evolving as development progresses.
 

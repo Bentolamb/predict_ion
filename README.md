@@ -36,6 +36,16 @@ It brings AI inference into a Scratch-based environment, allowing you to interac
 
 You can chat with Kit, experiment with generation parameters, work with code-related prompts and much more.
 
+# Run it yourself
+
+Download the source (Code > Download ZIP), unzip it, then:
+
+- **Windows:** double-click `start.bat`
+- **Mac / Linux:** run `./start.sh` (or double-click `start.command` on Mac)
+
+It opens `http://localhost:8080/` and Kit downloads its weights (about 1.3 GB) from Hugging Face on the first load. They are cached by the browser, so later loads work offline. You need Python 3 or Node.js installed for the tiny local server. Opening `index.html` directly from the folder does not work (browsers block it).
+
+
 # Features
 
 - **Local inference:** Run Kit in your browser.

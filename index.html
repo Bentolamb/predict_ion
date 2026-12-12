@@ -490,21 +490,15 @@
     </script>
   <script>
     const run = async () => {
+      if (location.protocol === 'file:') {
+        throw new Error('Predict_ion has to run from a local web server, not from a file. Double-click start.bat (Windows) or run ./start.sh (Mac/Linux), or use the GitHub Pages link. The weights (about 1.3 GB) download on the first load and are cached after that.');
+      }
       const projectData = await getProjectData();
       await scaffolding.loadProject(projectData);
       setProgress(1);
       kitLoader.stop();
       loadingScreen.hidden = true;
-      if (false) {
-        scaffolding.start();
-      } else {
-        launchScreen.hidden = false;
-        launchScreen.addEventListener('click', () => {
-          launchScreen.hidden = true;
-          scaffolding.start();
-        });
-        launchScreen.focus();
-      }
+      scaffolding.start();
     };
     run().catch(handleError);
   </script>

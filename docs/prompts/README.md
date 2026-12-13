@@ -1,9 +1,9 @@
 # Kit 2.0.0 system prompts
 
-Kit is Qwen3-0.6B. It follows short, concrete rules better than long, abstract ones. Both prompts are written for that: few rules, numbered, one example, no "never" lists.
+Small models follow short, numbered, positive rules better than long ones with "never". Both prompts use `{name}`, which is `Kit` or `Patch` (replace it when you build the prefix).
 
-- `kit-chat.txt`: chat mode (about 130 tokens).
-- `kit-code.txt`: code mode. Tags match what the v17 UI parses: `file`, `edit` (`find`/`replace`), `read`, `list`, `grep`, `delete`, `run`, `tasks`, `task`, `done`. The UI also parses `title`, `rename`, `remove`, `plan` and `next`; their exact syntax is not confirmed, so they are left out on purpose.
+- `chat.txt`: chat mode. Covers the 2.0.0 features: Markdown and LaTeX answers, the UI's "Notes from the user:" and "Summary of the earlier conversation:" messages, and replying in English or Portuguese.
+- `code.txt`: code mode. The tags match what the v17 UI parses (`file`, `edit` with `find`/`replace`, `read`, `list`, `grep`, `delete`, `run`, `tasks`, `task`, `done`). `rename`, `remove`, `plan` and `next` are left out because their syntax isn't confirmed.
 
 ## Using them
 

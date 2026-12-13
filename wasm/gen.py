@@ -95,6 +95,78 @@ def mv4(name,bits):
       (local.set $r (i32.add (local.get $r) (i32.const 1)))
       (br $rowloop)))
   )"""
+
+MASK="(v128.const i8x16 1 2 4 8 16 32 64 128 1 2 4 8 16 32 64 128)"
+def q5(half):  # $v := 16 signed values (-16..15) of this half of a 32-value block at $wp
+    nib="(v128.and (local.get $nb) (i8x16.splat (i32.const 15)))" if half==0 else "(i8x16.shr_u (local.get $nb) (i32.const 4))"
+    hib=("(v128.and (i8x16.eq (v128.and (i8x16.swizzle (i16x8.splat (i32.load16_u offset=%d (local.get $wp))) "
+         "(v128.const i8x16 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1)) %s) %s) (i8x16.splat (i32.const 16)))") % (16+2*half, MASK, MASK)
+    return f"(local.set $v (i8x16.sub (v128.or {nib} {hib}) (i8x16.splat (i32.const 16))))"
+def mv1_i5(name):
+    fma=lambda off: "".join(f"""
+        (local.set $a{k} (f32x4.add (local.get $a{k}) (f32x4.mul (local.get $w{k}) (v128.load offset={off+16*k} (local.get $xp)))))""" for k in range(4))
+    return f"""
+  ;; 5-bit weights: blocks of 32 values = 16 bytes of nibbles (value j low nibble of byte j, value 16+j high nibble) + 4 bytes of high bits (bit k = value k); stored +16 (0..31). $ws is in BYTES per row.
+  (func (export "{name}") (param $w i32) (param $ws i32) (param $rows i32) (param $cols i32) (param $x i32) (param $y i32)
+    {LOCALS} (local $nb v128)
+    (local.set $r (i32.const 0))
+    (block $done (loop $rowloop
+      (br_if $done (i32.ge_u (local.get $r) (local.get $rows)))
+      (local.set $wp (i32.add (local.get $w) (i32.mul (local.get $r) (local.get $ws))))
+      (local.set $xp (local.get $x))
+      (local.set $a0 (v128.const i32x4 0 0 0 0)) (local.set $a1 (local.get $a0)) (local.set $a2 (local.get $a0)) (local.set $a3 (local.get $a0))
+      (local.set $c (i32.const 0))
+      (block $cdone (loop $cl
+        (br_if $cdone (i32.ge_u (local.get $c) (local.get $cols)))
+        (local.set $nb (v128.load (local.get $wp)))
+        {q5(0)} {widen8('$v')} {fma(0)}
+        {q5(1)} {widen8('$v')} {fma(64)}
+        (local.set $wp (i32.add (local.get $wp) (i32.const 20)))
+        (local.set $xp (i32.add (local.get $xp) (i32.const 128)))
+        (local.set $c (i32.add (local.get $c) (i32.const 32)))
+        (br $cl)))
+      (f32.store (i32.add (local.get $y) (i32.shl (local.get $r) (i32.const 2))) {hsum('$a0','$a1','$a2','$a3')})
+      (local.set $r (i32.add (local.get $r) (i32.const 1)))
+      (br $rowloop)))
+  )"""
+def mv4_i5(name):
+    L=LOCALS+" (local $nb v128) "+" ".join(f"(local $b{j} v128)" for j in range(4))+" (local $xs i32)"
+    def half(off):
+        out=""
+        for j in range(4):
+            xo=f"(i32.add (local.get $xp) (i32.mul (local.get $xs) (i32.const {j})))"
+            out+=f"""
+        (local.set $b{j} (f32x4.add (local.get $b{j}) (f32x4.add (f32x4.add (f32x4.mul (local.get $w0) (v128.load offset={off} {xo})) (f32x4.mul (local.get $w1) (v128.load offset={off+16} {xo}))) (f32x4.add (f32x4.mul (local.get $w2) (v128.load offset={off+32} {xo})) (f32x4.mul (local.get $w3) (v128.load offset={off+48} {xo}))))))"""
+        return out
+    stores=""
+    for j in range(4):
+        stores+=f"""
+      (f32.store (i32.add (local.get $y) (i32.shl (i32.add (local.get $r) (i32.mul (local.get $rows) (i32.const {j}))) (i32.const 2)))
+        (f32.add (f32.add (f32x4.extract_lane 0 (local.get $b{j})) (f32x4.extract_lane 1 (local.get $b{j}))) (f32.add (f32x4.extract_lane 2 (local.get $b{j})) (f32x4.extract_lane 3 (local.get $b{j})))))"""
+    return f"""
+  (func (export "{name}") (param $w i32) (param $ws i32) (param $rows i32) (param $cols i32) (param $x i32) (param $y i32)
+    {L}
+    (local.set $xs (i32.shl (local.get $cols) (i32.const 2)))
+    (local.set $r (i32.const 0))
+    (block $done (loop $rowloop
+      (br_if $done (i32.ge_u (local.get $r) (local.get $rows)))
+      (local.set $wp (i32.add (local.get $w) (i32.mul (local.get $r) (local.get $ws))))
+      (local.set $xp (local.get $x))
+      (local.set $b0 (v128.const i32x4 0 0 0 0)) (local.set $b1 (local.get $b0)) (local.set $b2 (local.get $b0)) (local.set $b3 (local.get $b0))
+      (local.set $c (i32.const 0))
+      (block $cdone (loop $cl
+        (br_if $cdone (i32.ge_u (local.get $c) (local.get $cols)))
+        (local.set $nb (v128.load (local.get $wp)))
+        {q5(0)} {widen8('$v')} {half(0)}
+        {q5(1)} {widen8('$v')} {half(64)}
+        (local.set $wp (i32.add (local.get $wp) (i32.const 20)))
+        (local.set $xp (i32.add (local.get $xp) (i32.const 128)))
+        (local.set $c (i32.add (local.get $c) (i32.const 32)))
+        (br $cl)))
+      {stores}
+      (local.set $r (i32.add (local.get $r) (i32.const 1)))
+      (br $rowloop)))
+  )"""
 scores="""
   ;; out[p] = scale * dot(q[0..128), K[p*128 ..]) for p < len   (all f32, K rows contiguous)
   (func (export "scores") (param $q i32) (param $k i32) (param $len i32) (param $out i32) (param $scale f32)
@@ -148,5 +220,5 @@ av="""
       (local.set $d (i32.add (local.get $d) (i32.const 1)))
       (br $dl)))
   )""" % hsum('$a0','$a1','$a2','$a3')
-wat="(module\n  (import \"env\" \"mem\" (memory 1))"+mv1('mv1_i8',8)+mv1('mv1_i16',16)+mv4('mv4_i8',8)+mv4('mv4_i16',16)+scores+av+"\n)\n"
+wat="(module\n  (import \"env\" \"mem\" (memory 1))"+mv1('mv1_i8',8)+mv1('mv1_i16',16)+mv4('mv4_i8',8)+mv4('mv4_i16',16)+mv1_i5('mv1_i5')+mv4_i5('mv4_i5')+scores+av+"\n)\n"
 open('kernels.wat','w').write(wat)

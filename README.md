@@ -80,7 +80,7 @@ Download the SB3 from the repo (Predict_ion.sb3)
 
 Import it to TurboWarp (You will get a warning for unsandboxed extensions. This is for downloading the weights online. It is not malware of any kind.)
 
-Turn on Turbo Mode (Shift + Click the Green Flag), turn on Interpolation and, if you'd like, turn FPS up to 60 or 250 FPS (This speeds up the code a bit more.)
+Turn on Turbo Mode (Shift + Click the Green Flag), turn on Interpolation. Optionally, increase the FPS limit to 60 or 250 FPS for faster execution.
 
 # Meet Kit
 

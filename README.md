@@ -36,18 +36,6 @@ It brings AI inference into a Scratch-based environment, allowing you to interac
 
 You can chat with Kit, experiment with generation parameters, work with code-related prompts and much more.
 
-# Run it yourself
-
-**Easiest, no install (Windows .exe, Mac .app or a single .html):**
-
-Go to the link from GitHub Pages [right here](bentolamb.github.io/predict_ion), and Kit will load up in a few minutes.
-
-Kit downloads its weights (about 1.3 GB) from Hugging Face on launch, and after that, Kit will be in RAM, so you can run it offline.
-
-**As app** Download the `.zip` file from [Releases](https://github.com/Bentolamb/predict_ion/releases/) (with the respectful OS), unzip it, and run the app.
-
-**As SB3:** Download the SB3 from the repo, and import it in TurboWarp (The extension is for loading the weights. It is not any type of malware.).
-
 # Features
 
 - **Local inference:** Run Kit in your browser.
@@ -82,7 +70,7 @@ No manual setup is required. Just open the page. Start using Kit.
 
 Download the zip from [Releases](https://github.com/Bentolamb/predict_ion/releases/)
 
-Download for your OS (Windows x64, x86, ARM, MacOS, and Linux.)
+Download for your OS (Windows x64, x86, ARM, macOS, and Linux.)
 
 Unzip it, and run the app!
 
@@ -92,7 +80,7 @@ Download the SB3 from the repo (Predict_ion.sb3)
 
 Import it to TurboWarp (You will get a warning for unsandboxed extensions. This is for downloading the weights online. It is not malware of any kind.)
 
-Turn on Turbo Mode (Shift + Click the Green Flag), turn on Interpolation and, if you'd like, turn FPS up to 60-250 (This speeds up the code a bit more.)
+Turn on Turbo Mode (Shift + Click the Green Flag), turn on Interpolation and, if you'd like, turn FPS up to 60 or 250 FPS (This speeds up the code a bit more.)
 
 # Meet Kit
 

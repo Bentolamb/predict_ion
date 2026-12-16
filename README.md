@@ -42,7 +42,7 @@ You can chat with Kit, experiment with generation parameters, work with code-rel
 
 Go to the link from GitHub Pages [right here](bentolamb.github.io/predict_ion), and Kit will load up in a few minutes.
 
-Kit downloads its weights (about 1.3 GB) from Hugging Face on the first launch and keeps them in the browser/app storage, so later launches work offline. The first launch needs the internet.
+Kit downloads its weights (about 1.3 GB) from Hugging Face on launch, and after that, Kit will be in RAM, so you can run it offline.
 
 **As app** Download the `.zip` file from Releases (with the respectful OS), unzip it, and run the app.
 

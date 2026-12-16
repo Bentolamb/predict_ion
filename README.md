@@ -66,6 +66,8 @@ Kit downloads its weights (about 1.3 GB) from Hugging Face on the first launch a
 
 - **Continuous development:** Regular updates, improvements and new features.
 
+- **Code Mode:** Kit can create, delete, and run Python files, and review and fix them too.
+
 # How can I use it?
 
 There are currently two ways to run Predict_ion.
@@ -96,19 +98,13 @@ Kit is designed to be helpful, conversational and capable of handling a variety 
 
 # Releases
 
-Predict_ion follows a versioned release system:
-
-v#.@.%
-
-*#*: Major version
-*@*: Small additions or a bunch of bug fixes
-*%*: Bug fixes or other very small fixes
+Predict_ion follows a versioned release system, where the first number of the version is the Major version (Big updates/additions), then a Minor update (Small additions), and Patches (Bug fixes, or other fixes).
 
 New releases bring improvements, fixes and new features.
 
 # Roadmap
 
-Predict_ion is actively. Theres plenty more planned.
+Predict_ion is actively being updated. There are plenty more features planned.
 
 Some of the planned improvements include:
 
@@ -132,10 +128,10 @@ If you find a bug or have an idea for a feature, feel free to open an issue on G
 
 # Credits
 
-- **Creator & Developer:** Bento
+- **Creator & Developer:** Bento (BentoDev)
 
 - **Language Model:** Qwen3-0.6B by Alibaba Cloud
 
-- **Environment:** TurboWarp
+- **Environment:** TurboWarp by GarboMuffin
 
 - **Community:** Predict_ion Discord members

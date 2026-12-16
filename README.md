@@ -56,7 +56,7 @@ You can chat with Kit, experiment with generation parameters, work with code-rel
 
 # How can I use it?
 
-There are currently three ways to run Predict_ion.
+There are currently three ways to run Predict_ion. Each one takes ~1GB of RAM (700MB from weights, the rest are KVs from the system prompts)
 
 ### 1. GitHub Pages (Recommended)
 

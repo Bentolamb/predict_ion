@@ -46,9 +46,9 @@ You can chat with Kit, experiment with generation parameters, work with code-rel
 
 Kit downloads its weights (about 1.3 GB) from Hugging Face on the first launch and keeps them in the browser/app storage, so later launches work offline. The first launch needs the internet.
 
-**From source:** download the ZIP, then double-click `start.bat` (Windows) or run `./start.sh` (Mac/Linux). This needs Python 3 or Node.js. Opening `index.html` directly does not work (browsers block it).
+**As app** Download the `.zip` file from Releases (with the respectful OS), unzip it, and run the app.
 
-`tools/make_sb3.py` rebuilds `Predict_ion.sb3` from `assets/`.
+**As SB3:** Download the SB3 from the repo, and import it in TurboWarp (The extension is for loading the weights. It is not any type of malware.).
 
 # Features
 

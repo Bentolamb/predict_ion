@@ -118,6 +118,10 @@ Some of the planned improvements include:
 
 - Improved interface and user experience.
 
+- Bigger, smarter model.
+
+- A new model alongside Kit.
+
 The project will continue evolving as development progresses.
 
 # Community

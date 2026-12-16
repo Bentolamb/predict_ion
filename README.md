@@ -40,9 +40,7 @@ You can chat with Kit, experiment with generation parameters, work with code-rel
 
 **Easiest, no install (Windows .exe, Mac .app or a single .html):**
 
-1. Download `Predict_ion.sb3` from this repo (or the release).
-2. Open the [TurboWarp Packager](https://packager.turbowarp.org/), choose that file, and click Package.
-3. Download the result and open it.
+Go to the link from GitHub Pages [right here](bentolamb.github.io/predict_ion), and Kit will load up in a few minutes.
 
 Kit downloads its weights (about 1.3 GB) from Hugging Face on the first launch and keeps them in the browser/app storage, so later launches work offline. The first launch needs the internet.
 

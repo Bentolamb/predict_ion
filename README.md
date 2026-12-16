@@ -44,7 +44,7 @@ Go to the link from GitHub Pages [right here](bentolamb.github.io/predict_ion), 
 
 Kit downloads its weights (about 1.3 GB) from Hugging Face on launch, and after that, Kit will be in RAM, so you can run it offline.
 
-**As app** Download the `.zip` file from Releases (with the respectful OS), unzip it, and run the app.
+**As app** Download the `.zip` file from [Releases](https://github.com/Bentolamb/predict_ion/releases/) (with the respectful OS), unzip it, and run the app.
 
 **As SB3:** Download the SB3 from the repo, and import it in TurboWarp (The extension is for loading the weights. It is not any type of malware.).
 
@@ -68,7 +68,7 @@ Kit downloads its weights (about 1.3 GB) from Hugging Face on launch, and after 
 
 # How can I use it?
 
-There are currently two ways to run Predict_ion.
+There are currently three ways to run Predict_ion.
 
 ### 1. GitHub Pages (Recommended)
 
@@ -80,11 +80,19 @@ No manual setup is required. Just open the page. Start using Kit.
 
 ### 2. Run as app
 
-Download the zip from Releases
+Download the zip from [Releases](https://github.com/Bentolamb/predict_ion/releases/)
 
 Download for your OS (Windows x64, x86, ARM, MacOS, and Linux.)
 
 Unzip it, and run the app!
+
+### 3. Run in TurboWarp locally
+
+Download the SB3 from the repo (Predict_ion.sb3)
+
+Import it to TurboWarp (You will get a warning for unsandboxed extensions. This is for downloading the weights online. It is not malware of any kind.)
+
+Turn on Turbo Mode (Shift + Click the Green Flag), turn on Interpolation and, if you'd like, turn FPS up to 60-250 (This speeds up the code a bit more.)
 
 # Meet Kit
 

@@ -14,7 +14,7 @@
 
 **An AI inference engine for Scratch and TurboWarp.**
 
-[![Version](https://img.shields.io/badge/version-1.8.0-blue?style=for-the-badge)](https://github.com/Bentolamb/Predict_ion)
+[![Version](https://img.shields.io/badge/version-2.099.0-blue?style=for-the-badge)](https://github.com/Bentolamb/Predict_ion)
 
 [![Platform](https://img.shields.io/badge/platform-TurboWarp-orange?style=for-the-badge)](https://turbowarp.org/)
 
@@ -78,22 +78,13 @@ The way to get started is through the hosted version:
 
 No manual setup is required. Just open the page. Start using Kit.
 
-### 2. Run from source
+### 2. Run as app
 
-You can also download the repositorys source code:
+Download the zip from Releases
 
-1. Open this repository.
+Download for your OS (Windows x64, x86, ARM, MacOS, and Linux.)
 
-2. Click **Code → Download ZIP**.
-
-3. Extract the downloaded folder.
-
-4. Open the `HTML` file inside the project folder.
-
-*But*, there's a catch with running from the source: You need to be connected to the internet when the project starts, so that the weights can be downloaded!
-Sorry for the ones who wanted to run it locally. 2.0.0 will fix that!
-
-**Note:** Predict_ion does not currently have a downloadable installer or application. Downloading the source code and running its HTML file is the alternative to using GitHub Pages.
+Unzip it, and run the app!
 
 # Meet Kit
 
@@ -123,11 +114,7 @@ Some of the planned improvements include:
 
 - More capable code-related features.
 
-- A code mode.
-
 - Improved interface and user experience.
-
-- Further inference optimizations.
 
 The project will continue evolving as development progresses.
 

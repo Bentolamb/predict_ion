@@ -36,6 +36,20 @@ It brings AI inference into a Scratch-based environment, allowing you to interac
 
 You can chat with Kit, experiment with generation parameters, work with code-related prompts and much more.
 
+# Run it yourself
+
+**Easiest, no install (Windows .exe, Mac .app or a single .html):**
+
+1. Download `Predict_ion.sb3` from this repo (or the release).
+2. Open the [TurboWarp Packager](https://packager.turbowarp.org/), choose that file, and click Package.
+3. Download the result and open it.
+
+Kit downloads its weights (about 1.3 GB) from Hugging Face on the first launch and keeps them in the browser/app storage, so later launches work offline. The first launch needs the internet.
+
+**From source:** download the ZIP, then double-click `start.bat` (Windows) or run `./start.sh` (Mac/Linux). This needs Python 3 or Node.js. Opening `index.html` directly does not work (browsers block it).
+
+`tools/make_sb3.py` rebuilds `Predict_ion.sb3` from `assets/`.
+
 # Features
 
 - **Local inference:** Run Kit in your browser.

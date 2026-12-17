@@ -1,0 +1,7 @@
+__pycache__/
+tiny_out/
+golden/
+prx-1024-t2i-beta/
+weights_vinci*
+check_*
+*.part

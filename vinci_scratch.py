@@ -669,7 +669,7 @@ def export(weight, name):
 # ======================================================================
 TINY = {
     "te": {"hidden": 32, "layers": 2, "heads": 4, "kv_heads": 2, "head_dim": 16, "inter": 64, "eps": 1e-6, "theta": 10000.0,
-           "query_pre_attn_scalar": 16, "softcap": 50.0, "vocab": 300, "window": 4096},
+           "query_pre_attn_scalar": 16, "softcap": 50.0, "vocab": 600, "window": 4096},
     "dit": {"hidden": 64, "heads": 4, "depth": 2, "axes": [8, 8], "theta": 10000, "patch": 2, "channels": 4, "ctx": 32,
             "mlp": 224, "time_factor": 1000.0, "time_max_period": 10000},
     "vae": {"block_out": [32, 32, 64, 64], "layers": 1, "groups": 8, "latent": 4, "scaling": 0.3611, "shift": 0.1159, "scale": 8},
@@ -678,10 +678,10 @@ TINY = {
 }
 
 
-def tiny_weights(seed=7):
+def tiny_weights(seed=7, c=None):
     r = np.random.RandomState(seed)
     n = lambda *s, sc=0.05: (r.standard_normal(s) * sc).astype(np.float32)
-    c = TINY
+    c = c or TINY
     te, dit, vae = {}, {}, {}
     t = c["te"]
     D, H, KV, hd = t["hidden"], t["heads"], t["kv_heads"], t["head_dim"]
@@ -748,6 +748,66 @@ class Dict(dict):
         return super().keys()
 
 
+MID = {   # real layer sizes, one layer each, small vocabulary: exercises the big-dimension paths of the kernels
+    "te": {"hidden": 2304, "layers": 1, "heads": 8, "kv_heads": 4, "head_dim": 256, "inter": 9216, "eps": 1e-6, "theta": 10000.0,
+           "query_pre_attn_scalar": 256, "softcap": 50.0, "vocab": 1000, "window": 4096},
+    "dit": {"hidden": 1792, "heads": 28, "depth": 1, "axes": [32, 32], "theta": 10000, "patch": 2, "channels": 16, "ctx": 2304,
+            "mlp": 6272, "time_factor": 1000.0, "time_max_period": 10000},
+    "vae": {"block_out": [128, 256, 512, 512], "layers": 2, "groups": 32, "latent": 16, "scaling": 0.3611, "shift": 0.1159, "scale": 8},
+    "scheduler": {"shift": 3.0, "train_steps": 1000},
+    "default": {"steps": 4, "cfg": 3.0, "size": 128},
+}
+
+
+def mid():
+    """Random model with the real layer sizes; writes golden/weights_mid_int8.zip + golden_mid.json for tests/test_engine.js."""
+    te, dit, vae = (Dict(x) for x in tiny_weights(11, MID))
+    os.makedirs("tiny_out", exist_ok=True)
+    os.makedirs("golden", exist_ok=True)
+    tok_path = os.path.join("tiny_out", "tokenizer.json")
+    open(tok_path, "w").write("{}")
+    zp = os.path.join("golden", "weights_mid_int8.zip")
+    export_tensors({"te": te, "dit": dit, "vae": vae}, "int8", "tiny_out", zp, MID, tok_path, log=lambda *_: None)
+    e = {c: Exported(zp, c) for c in ("te", "dit", "vae")}
+    ids = np.array([2, 17, 55, 120, 7, 99, 300])
+    ctx = te_forward(e["te"], MID["te"], ids)
+    lat = randn((16, 8, 8), 3)
+    v = dit_forward(e["dit"], MID["dit"], lat, 0.7, ctx)
+    img = vae_decode(e["vae"], MID["vae"], lat)
+    z = lambda a: [round(float(x), 6) for x in np.asarray(a).ravel()]
+    json.dump({"ids": ids.tolist(), "te": z(ctx), "lat": z(lat), "t": 0.7, "dit": z(v), "vae": z(img), "shape": [16, 8, 8]},
+              open(os.path.join("golden", "golden_mid.json"), "w"))
+    print("te std %.3f  dit std %.3f  vae std %.3f" % (ctx.std(), v.std(), img.std()))
+    print("golden_mid written")
+
+
+def make_tiny_tokenizer(path):
+    """A small Gemma-style BPE tokenizer (space -> U+2581 normalizer, byte fallback, no pre-tokenizer) for the self test."""
+    try:
+        from tokenizers import Tokenizer, models, normalizers, trainers, AddedToken
+    except ImportError:
+        open(path, "w").write("{}")
+        return
+    tok = Tokenizer(models.BPE(unk_token="<unk>", byte_fallback=True, fuse_unk=True))
+    tok.normalizer = normalizers.Replace(" ", "\u2581")
+    corpus = ["a photo of a red fox in the snow", "portrait of a woman with a blue hat, sunset over the mountains",
+              "a cat sitting on a wooden table, 4k, highly detailed", "the quick brown fox jumps over the lazy dog",
+              "cyberpunk city at night, neon lights, rain"] * 40
+    tr = trainers.BpeTrainer(vocab_size=300, special_tokens=["<pad>", "<eos>", "<bos>", "<unk>"], show_progress=False)
+    tok.train_from_iterator([c.replace(" ", "\u2581") for c in corpus], tr)
+    tok.save(path)
+    j = json.load(open(path))
+    v = j["model"]["vocab"]
+    n = max(v.values()) + 1
+    for b in range(256):
+        k = "<0x%02X>" % b
+        if k not in v:
+            v[k] = n
+            n += 1
+    assert n <= TINY["te"]["vocab"], n
+    json.dump(j, open(path, "w"))
+
+
 def tiny(golden=False):
     te, dit, vae = (Dict(x) for x in tiny_weights())
     m = Model(te, dit, vae, TINY)
@@ -767,7 +827,7 @@ def tiny(golden=False):
     GROUP, MINQ = 16, 0
     os.makedirs("tiny_out", exist_ok=True)
     tok_path = os.path.join("tiny_out", "tokenizer.json")
-    open(tok_path, "w").write("{}")
+    make_tiny_tokenizer(tok_path)
     for weight in ("int8", "int4"):
         zp = os.path.join("tiny_out", f"weights_tiny_{weight}.zip")
         export_tensors({"te": te, "dit": dit, "vae": vae}, weight, "tiny_out", zp, TINY, tok_path, log=lambda *_: None)
@@ -854,6 +914,8 @@ def main():
         check()
     elif cmd == "tiny":
         tiny()
+    elif cmd == "mid":
+        mid()
     elif cmd == "golden":
         tiny(golden=True)
     elif cmd == "generate":

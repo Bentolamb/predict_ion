@@ -16,7 +16,7 @@ const check = (name, a, b, tol) => { const r = rel(a, b); const ok = r < tol; if
 async function run(weight) {
   console.log('=== ' + weight);
   const gold = require(`../golden/golden_${weight}.json`);
-  const src = await new M.FileSource(path.join(__dirname, `../golden/weights_tiny_${weight}.zip`)).open();
+  const src = await new M.FileSource(path.join(__dirname, `../golden/weights_${weight === 'mid' ? 'mid_int8' : 'tiny_' + weight}.zip`)).open();
   const v = await M.Vinci.open(gpu, src);
   const dit = v.man.dit, vae = v.man.vae;
 
@@ -35,11 +35,13 @@ async function run(weight) {
   const dec = await v.decode(lat, 8, 8);
   check('vae decoder', dec.img, gold.vae, 2e-3);
   v.freeVae();
+  if (gold.final) {
   // full pipeline: 3 Euler steps from the same initial noise, no CFG, compared with the numpy sampler
   const { VinciPipeline } = require('../engine/vinci.js');
   const pipe = new VinciPipeline(gpu, v);
   const res = await pipe.generate({ ids: gold.ids, steps: 3, cfg: 1, size: 64, init: gold.init });
   check('full pipeline (3 steps)', res.rgb, gold.final, 5e-3);
+  }
   console.log('ms', Date.now() - t0);
 }
 
@@ -47,6 +49,7 @@ let gpu; const dawn = create([]);
 (async () => {
   gpu = await Gpu.create(dawn);
   console.log('adapter limits', gpu.info());
-  await run('int8'); await run('int4');
+  if (!process.argv.includes('--mid-only')) { await run('int8'); await run('int4'); }
+  if (process.argv.includes('--mid') || process.argv.includes('--mid-only')) await run('mid');
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

@@ -140,7 +140,8 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) li: 
 }`;
 
 const GLU_WGSL = decl(['f:A', 'f:B', 'frw:O']) + `
-fn gelu_t(x: f32) -> f32 { return 0.5 * x * (1.0 + tanh(0.7978845608028654 * (x + 0.044715 * x * x * x))); }
+fn tanh_s(z: f32) -> f32 { return tanh(clamp(z, -15.0, 15.0)); }   // some drivers return NaN for tanh of large values
+fn gelu_t(x: f32) -> f32 { return 0.5 * x * (1.0 + tanh_s(0.7978845608028654 * (x + 0.044715 * x * x * x))); }
 @compute @workgroup_size(256)
 fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) li: vec3<u32>) {
   let n = pu(0u); let mode = pu(1u);
@@ -209,7 +210,7 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) li: 
       var dot = 0.0;
       for (var d = 0u; d < D; d++) { dot += qs[d] * K[kbase + d]; }
       s = dot * scale;
-      if (cap > 0.0) { s = tanh(s / cap) * cap; }
+      if (cap > 0.0) { s = tanh(clamp(s / cap, -15.0, 15.0)) * cap; }
     }
     rd[lid] = s; workgroupBarrier();
     for (var st = 64u; st > 0u; st = st >> 1u) { if (lid < st) { rd[lid] = max(rd[lid], rd[lid + st]); } workgroupBarrier(); }

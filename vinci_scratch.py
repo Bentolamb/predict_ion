@@ -463,6 +463,12 @@ def clean_text(text):
     return t.strip()
 
 
+def tok_ids(tok, prompt):
+    """Token ids as PRXPipeline feeds them: <bos> + tokens of the cleaned prompt (tokenizer.json adds nothing itself;
+    transformers' GemmaTokenizer prepends <bos>). Truncated to 256."""
+    return ([tok.token_to_id("<bos>")] + tok.encode(clean_text(prompt)).ids)[:MAX_TEXT]
+
+
 class Model:
     """Float model loaded either from the downloaded folder or from a tiny/exported dict of tensors."""
 
@@ -470,7 +476,7 @@ class Model:
         self.te, self.dit, self.vae, self.cfg, self.tok = te, dit, vae, cfg, tok
 
     def encode(self, prompt):
-        ids = self.tok.encode(clean_text(prompt)).ids if self.tok else [2]
+        ids = tok_ids(self.tok, prompt) if self.tok else [2]
         ids = ids[:MAX_TEXT]
         return te_forward(self.te, self.cfg["te"], np.array(ids))
 
@@ -781,24 +787,25 @@ def tiny(golden=False):
 
 
 def write_golden(te, dit, vae, ids, lat):
-    """Test vectors for the browser engine: same tiny model as weights_tiny_int8.zip (exported above)."""
-    os.makedirs("golden", exist_ok=True)
-    zp = os.path.join("tiny_out", "weights_tiny_int8.zip")
-    e = {c: Exported(zp, c) for c in ("te", "dit", "vae")}
-    ctx = te_forward(e["te"], TINY["te"], ids)
-    t = 0.7
-    v = dit_forward(e["dit"], TINY["dit"], lat, t, ctx)
-    img = vae_decode(e["vae"], TINY["vae"], lat)
-    m = Model(e["te"], e["dit"], e["vae"], TINY)
-    m.encode = lambda p: ctx
-    final = m.generate("x", steps=3, cfg_scale=1.0, size=64, seed=5, log=lambda *_: None)
-    z = lambda a: [round(float(x), 6) for x in np.asarray(a).ravel()]
-    json.dump({"ids": ids.tolist(), "te": z(ctx), "lat": z(lat), "t": t, "dit": z(v), "vae": z(img),
-               "sigmas": z(sigmas_for(3)), "seed": 5, "final": z(final), "randn_first": z(randn((4, 8, 8), 5))[:8]},
-              open(os.path.join("golden", "golden.json"), "w"))
+    """Test vectors for the browser engine, for the int8 and the int4 export of the tiny model."""
     import shutil
-    shutil.copy(zp, os.path.join("golden", "weights_tiny.zip"))
-    print("golden/ written (weights_tiny.zip + golden.json)")
+    os.makedirs("golden", exist_ok=True)
+    z = lambda a: [round(float(x), 6) for x in np.asarray(a).ravel()]
+    for weight in ("int8", "int4"):
+        zp = os.path.join("tiny_out", f"weights_tiny_{weight}.zip")
+        e = {c: Exported(zp, c) for c in ("te", "dit", "vae")}
+        ctx = te_forward(e["te"], TINY["te"], ids)
+        t = 0.7
+        v = dit_forward(e["dit"], TINY["dit"], lat, t, ctx)
+        img = vae_decode(e["vae"], TINY["vae"], lat)
+        m = Model(e["te"], e["dit"], e["vae"], TINY)
+        m.encode = lambda p, ctx=ctx: ctx
+        final = m.generate("x", steps=3, cfg_scale=1.0, size=64, seed=5, log=lambda *_: None)
+        json.dump({"ids": ids.tolist(), "te": z(ctx), "lat": z(lat), "t": t, "dit": z(v), "vae": z(img),
+                   "sigmas": z(sigmas_for(3)), "seed": 5, "init": z(randn((4, 8, 8), 5)), "final": z(final)},
+                  open(os.path.join("golden", f"golden_{weight}.json"), "w"))
+        shutil.copy(zp, os.path.join("golden", f"weights_tiny_{weight}.zip"))
+    print("golden/ written (weights_tiny_int8/int4.zip + golden_*.json)")
 
 
 # ======================================================================
@@ -809,7 +816,7 @@ def check():
     srcs = {"te": m.te, "dit": m.dit, "vae": m.vae}
     export_tensors(srcs, "int8", "check_out", zp, m.cfg, os.path.join(MODEL_DIR, "tokenizer", "tokenizer.json"))
     e = {c: Exported(zp, c) for c in srcs}
-    ids = np.array(m.tok.encode(clean_text("a red fox in the snow")).ids[:MAX_TEXT])
+    ids = np.array(tok_ids(m.tok, "a red fox in the snow"))
     a = te_forward(m.te, m.cfg["te"], ids)
     b = te_forward(e["te"], m.cfg["te"], ids)
     print(f"text encoder relative error {np.linalg.norm(a - b) / np.linalg.norm(a):.4f}")

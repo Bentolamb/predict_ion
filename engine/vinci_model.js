@@ -317,12 +317,19 @@ class Vinci {
     return out;
   }
 
-  /** ids -> Float32Array [L, hidden] (final-normed encoder output) */
-  async encode(ids) {
-    const c = this.man.te, gpu = this.gpu, L = ids.length, D = c.hidden, H = c.heads, KV = c.kv_heads, hd = c.head_dim;
-    const emb = await this.embedRows(ids);
+  /** list of id arrays -> list of Float32Array [L, hidden] (final-normed encoder output); weights are loaded once */
+  async encode(idsList) {
     this.progress('Loading text encoder', 0);
     const W = await this.loadComponent('te', 'Loading text encoder');
+    const out = [];
+    for (const ids of idsList) out.push(await this._encodeOne(W, ids));
+    this.clearPool(); this.freeWeights(W);
+    return out;
+  }
+
+  async _encodeOne(W, ids) {
+    const c = this.man.te, gpu = this.gpu, L = ids.length, D = c.hidden, H = c.heads, KV = c.kv_heads, hd = c.head_dim;
+    const emb = await this.embedRows(ids);
     const x = gpu.upload(emb);
     const [cs, sn] = ropeHalfTables(L, hd, c.theta);
     const C = gpu.upload(cs), S = gpu.upload(sn);
@@ -353,8 +360,8 @@ class Vinci {
     gpu.norm(x, W['norm.weight'].W, null, h, L, D, 2, c.eps);
     await gpu.flush();
     const out = new Float32Array(await gpu.read(h, L * D * 4));
-    [x, C, S, h, q, k, v, ao, o, n2, g, u, a].forEach((b) => b.destroy());
-    this.clearPool(); this.freeWeights(W);
+    [x, C, S].forEach((b) => b.destroy());
+    [h, q, k, v, ao, o, n2, g, u, a].forEach((b) => this.release(b));
     return out;
   }
 

@@ -21,7 +21,7 @@ async function run(weight) {
   const dit = v.man.dit, vae = v.man.vae;
 
   let t0 = Date.now();
-  const ctx = await v.encode(gold.ids);
+  const [ctx] = await v.encode([gold.ids]);
   check('text encoder', ctx, gold.te, 2e-3);
 
   await v.loadDit();
@@ -35,6 +35,11 @@ async function run(weight) {
   const dec = await v.decode(lat, 8, 8);
   check('vae decoder', dec.img, gold.vae, 2e-3);
   v.freeVae();
+  // full pipeline: 3 Euler steps from the same initial noise, no CFG, compared with the numpy sampler
+  const { VinciPipeline } = require('../engine/vinci.js');
+  const pipe = new VinciPipeline(gpu, v);
+  const res = await pipe.generate({ ids: gold.ids, steps: 3, cfg: 1, size: 64, init: gold.init });
+  check('full pipeline (3 steps)', res.rgb, gold.final, 5e-3);
   console.log('ms', Date.now() - t0);
 }
 
